@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - ColorVision</title>
+    <link rel="stylesheet" href="../css/global.css">
+</head>
+
+<body>
+    <a href="../index.html" class="back-btn">← Back</a>
+
+    <div class="page-container">
+        <div class="page-header fade-in">
+            <h1>👤 My Profile</h1>
+            <p>Manage your profile settings</p>
+        </div>
+
+        <div class="card fade-in">
+            <!-- Avatar Selection -->
+            <div class="avatar-section">
+                <div class="current-avatar" id="currentAvatar">👤</div>
+                <div class="avatar-options">
+                    <button class="avatar-btn" onclick="selectAvatar('👤')">👤</button>
+                    <button class="avatar-btn" onclick="selectAvatar('👨')">👨</button>
+                    <button class="avatar-btn" onclick="selectAvatar('👩')">👩</button>
+                    <button class="avatar-btn" onclick="selectAvatar('🧑')">🧑</button>
+                    <button class="avatar-btn" onclick="selectAvatar('👴')">👴</button>
+                    <button class="avatar-btn" onclick="selectAvatar('👵')">👵</button>
+                </div>
+            </div>
+
+            <!-- Name -->
+            <div class="form-group">
+                <label class="form-label">Your Name</label>
+                <input type="text" class="form-input" id="userName" placeholder="Enter your name">
+            </div>
+
+            <!-- Age -->
+            <div class="form-group">
+                <label class="form-label">Age</label>
+                <input type="number" class="form-input" id="userAge" placeholder="Enter your age" min="1" max="120">
+            </div>
+
+            <!-- Vision Type -->
+            <div class="form-group">
+                <label class="form-label">Vision Type (from test results)</label>
+                <select class="form-select" id="visionType">
+                    <option value="normal">Normal Vision</option>
+                    <option value="protanopia">Protanopia (Red Deficiency)</option>
+                    <option value="deuteranopia">Deuteranopia (Green Deficiency)</option>
+                    <option value="tritanopia">Tritanopia (Blue Deficiency)</option>
+                    <option value="unknown">Not Sure / Not Tested</option>
+                </select>
+            </div>
+
+            <!-- Save Button -->
+            <button class="btn btn-primary btn-block" onclick="saveProfile()">
+                💾 Save Profile
+            </button>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="card fade-in" style="margin-top: 20px;" id="statsCard">
+            <h3 style="margin-bottom: 16px; color: var(--text-secondary);">📊 Your Statistics</h3>
+            <div class="profile-stats">
+                <div class="profile-stat">
+                    <span class="stat-number" id="testsTaken">0</span>
+                    <span class="stat-text">Tests Taken</span>
+                </div>
+                <div class="profile-stat">
+                    <span class="stat-number" id="avgScore">-</span>
+                    <span class="stat-text">Average Score</span>
+                </div>
+                <div class="profile-stat">
+                    <span class="stat-number" id="bestScore">-</span>
+                    <span class="stat-text">Best Score</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clear Data -->
+        <div class="card fade-in" style="margin-top: 20px;">
+            <h3 style="margin-bottom: 16px; color: var(--text-secondary);">⚙️ Data Management</h3>
+            <button class="btn btn-secondary btn-block" onclick="clearHistory()" style="margin-bottom: 12px;">
+                🗑️ Clear Test History
+            </button>
+            <button class="btn btn-danger btn-block" onclick="resetAll()">
+                ⚠️ Reset Everything
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">Saved successfully!</div>
+
+    <style>
+        .avatar-section {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .current-avatar {
+            width: 100px;
+            height: 100px;
+            font-size: 3.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-card);
+            border: 3px solid var(--border-subtle);
+            border-radius: 50%;
+            margin: 0 auto 16px;
+        }
+
+        .avatar-options {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .avatar-btn {
+            width: 48px;
+            height: 48px;
+            font-size: 1.5rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border-subtle);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .avatar-btn:hover,
+        .avatar-btn.selected {
+            border-color: var(--primary);
+            background: var(--bg-card-hover);
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            text-align: center;
+        }
+
+        .profile-stat {
+            padding: 16px;
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .stat-text {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 16px 32px;
+            background: var(--accent-success);
+            color: #000;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+
+    <script>
+        let selectedAvatar = '👤';
+
+        document.addEventListener('DOMContentLoaded', loadProfile);
+
+        function loadProfile() {
+            const profile = JSON.parse(localStorage.getItem('cv_profile') || '{}');
+
+            if (profile.name) document.getElementById('userName').value = profile.name;
+            if (profile.age) document.getElementById('userAge').value = profile.age;
+            if (profile.visionType) document.getElementById('visionType').value = profile.visionType;
+            if (profile.avatar) {
+                selectedAvatar = profile.avatar;
+                document.getElementById('currentAvatar').textContent = profile.avatar;
+            }
+
+            // Load stats
+            const history = JSON.parse(localStorage.getItem('cv_history') || '[]');
+            document.getElementById('testsTaken').textContent = history.length;
+
+            if (history.length > 0) {
+                const avg = Math.round(history.reduce((sum, h) => sum + h.percentage, 0) / history.length);
+                const best = Math.max(...history.map(h => h.percentage));
+                document.getElementById('avgScore').textContent = avg + '%';
+                document.getElementById('bestScore').textContent = best + '%';
+            }
+        }
+
+        function selectAvatar(avatar) {
+            selectedAvatar = avatar;
+            document.getElementById('currentAvatar').textContent = avatar;
+
+            document.querySelectorAll('.avatar-btn').forEach(btn => {
+                btn.classList.toggle('selected', btn.textContent === avatar);
+            });
+        }
+
+        function saveProfile() {
+            const profile = {
+                name: document.getElementById('userName').value || 'Guest',
+                age: document.getElementById('userAge').value,
+                visionType: document.getElementById('visionType').value,
+                avatar: selectedAvatar
+            };
+
+            localStorage.setItem('cv_profile', JSON.stringify(profile));
+            showToast('Profile saved successfully!');
+        }
+
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear all test history?')) {
+                localStorage.removeItem('cv_history');
+                document.getElementById('testsTaken').textContent = '0';
+                document.getElementById('avgScore').textContent = '-';
+                document.getElementById('bestScore').textContent = '-';
+                showToast('History cleared');
+            }
+        }
+
+        function resetAll() {
+            if (confirm('This will delete all your data. Are you sure?')) {
+                localStorage.removeItem('cv_profile');
+                localStorage.removeItem('cv_history');
+                localStorage.removeItem('cb_result');
+                location.reload();
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+    </script>
+</body>
+
+</html>

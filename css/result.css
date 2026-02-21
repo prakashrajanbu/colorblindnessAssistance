@@ -1,0 +1,114 @@
+* {
+    box-sizing: border-box;
+    font-family: "Segoe UI", sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #0b0b0f;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.result-container {
+    text-align: center;
+    width: 90%;
+    max-width: 450px;
+}
+
+h1 {
+    color: #00eaff;
+    margin-bottom: 15px;
+}
+
+.result-card {
+    background: rgba(255, 255, 255, 0.07);
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 0 25px rgba(0, 255, 255, 0.25);
+}
+
+.result-card h2 {
+    margin: 0;
+    font-size: 22px;
+    color: #22c55e;
+}
+
+.result-card p {
+    font-size: 14px;
+    opacity: 0.85;
+    margin-top: 6px;
+}
+
+.score-box {
+    display: flex;
+    justify-content: space-between;
+    margin: 18px 0;
+    padding: 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+}
+
+.score-box div {
+    text-align: center;
+}
+
+.label {
+    display: block;
+    font-size: 13px;
+    opacity: 0.7;
+}
+
+.error-box {
+    margin-top: 10px;
+    text-align: left;
+}
+
+.error-box h3 {
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.error-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    padding: 4px 0;
+}
+
+.btn-group {
+    margin-top: 18px;
+    display: flex;
+    gap: 10px;
+}
+
+button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #00eaff, #0066ff);
+    color: #00121f;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+.back-btn {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    text-decoration: none;
+    background: #06b6d4;
+    color: #00131f;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-weight: bold;
+}

@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Color Detection - ColorVision</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <style>
+        .live-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 80px 20px 40px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--primary);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-color: var(--primary);
+            color: #000;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Controls */
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .control-btn {
+            padding: 14px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .control-btn:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .control-btn.primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-color: var(--primary);
+            color: #000;
+        }
+
+        .control-btn.active {
+            background: var(--accent-success);
+            border-color: var(--accent-success);
+            color: #000;
+        }
+
+        /* Vision Grid */
+        .vision-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 600px) {
+            .vision-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .vision-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .vision-box.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .vision-label {
+            padding: 10px 16px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            background: rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .vision-label .type-badge {
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            background: var(--primary);
+            color: #000;
+            border-radius: var(--radius-sm);
+        }
+
+        .vision-canvas {
+            width: 100%;
+            display: block;
+            cursor: crosshair;
+        }
+
+        /* Placeholder */
+        .placeholder {
+            padding: 100px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 2px dashed var(--border-subtle);
+        }
+
+        .placeholder .icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        /* Color Display */
+        .color-display {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .color-main {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        #colorBox {
+            width: 80px;
+            height: 80px;
+            background: #333;
+            border-radius: var(--radius-md);
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            flex-shrink: 0;
+        }
+
+        .color-info {
+            flex: 1;
+        }
+
+        #colorName {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        #colorHint {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .color-values {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: var(--border-subtle);
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .color-value {
+            background: var(--bg-card);
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .color-value:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .color-value-label {
+            display: block;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .color-value-text {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* CVD Swatches */
+        .cvd-colors {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .cvd-color-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            text-align: center;
+        }
+
+        .cvd-color-box .swatch {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            margin: 0 auto 8px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .cvd-color-box .label {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+
+        .cvd-color-box .name {
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* ========== OUTFIT MATCHER ========== */
+        .outfit-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .outfit-box {
+            background: var(--bg-card);
+            border: 2px dashed var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .outfit-box:hover {
+            border-color: var(--primary);
+        }
+
+        .outfit-box.has-image {
+            padding: 0;
+            border-style: solid;
+        }
+
+        .outfit-box img {
+            width: 100%;
+            border-radius: var(--radius-lg);
+        }
+
+        .outfit-box .icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        .outfit-box .label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .match-result {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .match-score {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .match-score.great {
+            color: var(--accent-success);
+        }
+
+        .match-score.good {
+            color: var(--primary);
+        }
+
+        .match-score.okay {
+            color: var(--accent-warning);
+        }
+
+        .match-score.poor {
+            color: var(--accent-danger);
+        }
+
+        .match-label {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .match-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .color-comparison {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .comparison-item {
+            text-align: center;
+        }
+
+        .comparison-swatch {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--radius-md);
+            margin: 0 auto 8px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* ========== COLOR ANALYSIS REPORT ========== */
+        .analysis-report {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-top: 20px;
+        }
+
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .report-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .palette-item {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            text-align: center;
+        }
+
+        .palette-swatch {
+            width: 100%;
+            height: 60px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 8px;
+        }
+
+        .palette-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .palette-percent {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .confusion-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .confusion-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--accent-warning);
+        }
+
+        .confusion-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(245, 158, 11, 0.1);
+            border-radius: var(--radius-md);
+            margin-bottom: 8px;
+        }
+
+        .confusion-swatches {
+            display: flex;
+            gap: 4px;
+        }
+
+        .confusion-swatch {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+        }
+
+        .confusion-text {
+            flex: 1;
+            font-size: 0.85rem;
+        }
+
+        .confusion-type {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            background: rgba(0, 0, 0, 0.2);
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            padding: 12px 24px;
+            background: var(--accent-success);
+            color: #000;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        @media (max-width: 500px) {
+            .cvd-colors {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .color-values {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <a href="../index.html" class="back-btn">← Back</a>
+
+    <div class="live-container">
+        <div class="page-header fade-in">
+            <h1>📷 Color Detection & Analysis</h1>
+            <p>Detect colors, check outfits, and analyze images</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs fade-in">
+            <button class="tab-btn active" onclick="switchTab('detect')">🎨 Color Detect</button>
+            <button class="tab-btn" onclick="switchTab('outfit')">👔 Outfit Match</button>
+            <button class="tab-btn" onclick="switchTab('analyze')">📊 Color Analysis</button>
+        </div>
+
+        <!-- ========== TAB 1: COLOR DETECTION ========== -->
+        <div class="tab-content active" id="tab-detect">
+            <div class="controls">
+                <button class="control-btn primary" id="cameraBtn" onclick="toggleCamera()">📷 Start Camera</button>
+                <button class="control-btn" onclick="document.getElementById('fileInput').click()">📁 Upload
+                    Image</button>
+                <input type="file" id="fileInput" accept="image/*" style="display: none;"
+                    onchange="handleUpload(event)">
+            </div>
+
+            <div class="vision-grid" id="visionGrid" style="display: none;">
+                <div class="vision-box active">
+                    <div class="vision-label"><span>👁️ Normal</span><span class="type-badge">Original</span></div>
+                    <canvas id="canvasNormal" class="vision-canvas"></canvas>
+                </div>
+                <div class="vision-box">
+                    <div class="vision-label"><span>🔴 Protanopia</span><span class="type-badge">Red Blind</span></div>
+                    <canvas id="canvasProtan" class="vision-canvas"></canvas>
+                </div>
+                <div class="vision-box">
+                    <div class="vision-label"><span>🟢 Deuteranopia</span><span class="type-badge">Green Blind</span>
+                    </div>
+                    <canvas id="canvasDeutan" class="vision-canvas"></canvas>
+                </div>
+                <div class="vision-box">
+                    <div class="vision-label"><span>🔵 Tritanopia</span><span class="type-badge">Blue Blind</span></div>
+                    <canvas id="canvasTritan" class="vision-canvas"></canvas>
+                </div>
+            </div>
+
+            <div class="placeholder" id="placeholder">
+                <div class="icon">📷</div>
+                <div>Start camera or upload an image</div>
+            </div>
+
+            <div class="cvd-colors" id="cvdColors" style="display: none;">
+                <div class="cvd-color-box">
+                    <div class="swatch" id="swatchNormal"></div>
+                    <div class="label">Normal</div>
+                    <div class="name" id="nameNormal">-</div>
+                </div>
+                <div class="cvd-color-box">
+                    <div class="swatch" id="swatchProtan"></div>
+                    <div class="label">Protanopia</div>
+                    <div class="name" id="nameProtan">-</div>
+                </div>
+                <div class="cvd-color-box">
+                    <div class="swatch" id="swatchDeutan"></div>
+                    <div class="label">Deuteranopia</div>
+                    <div class="name" id="nameDeutan">-</div>
+                </div>
+                <div class="cvd-color-box">
+                    <div class="swatch" id="swatchTritan"></div>
+                    <div class="label">Tritanopia</div>
+                    <div class="name" id="nameTritan">-</div>
+                </div>
+            </div>
+
+            <div class="color-display" id="colorDisplay" style="display: none;">
+                <div class="color-main">
+                    <div id="colorBox"></div>
+                    <div class="color-info">
+                        <div id="colorName">Waiting...</div>
+                        <div id="colorHint">Tap on any image to detect</div>
+                    </div>
+                </div>
+                <div class="color-values">
+                    <div class="color-value" onclick="copyToClipboard('hex')"><span
+                            class="color-value-label">HEX</span><span class="color-value-text"
+                            id="hexValue">#------</span></div>
+                    <div class="color-value" onclick="copyToClipboard('rgb')"><span
+                            class="color-value-label">RGB</span><span class="color-value-text" id="rgbValue">0, 0,
+                            0</span></div>
+                    <div class="color-value"><span class="color-value-label">HSL</span><span class="color-value-text"
+                            id="hslValue">0°, 0%, 0%</span></div>
+                    <div class="color-value"><span class="color-value-label">Brightness</span><span
+                            class="color-value-text" id="brightnessValue">0%</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== TAB 2: OUTFIT MATCHER ========== -->
+        <div class="tab-content" id="tab-outfit">
+            <div class="outfit-grid">
+                <div class="outfit-box" id="shirtBox" onclick="document.getElementById('shirtInput').click()">
+                    <div class="icon">👕</div>
+                    <div class="label">Upload Shirt</div>
+                </div>
+                <div class="outfit-box" id="pantsBox" onclick="document.getElementById('pantsInput').click()">
+                    <div class="icon">👖</div>
+                    <div class="label">Upload Pants</div>
+                </div>
+                <input type="file" id="shirtInput" accept="image/*" style="display: none;"
+                    onchange="handleOutfitUpload(event, 'shirt')">
+                <input type="file" id="pantsInput" accept="image/*" style="display: none;"
+                    onchange="handleOutfitUpload(event, 'pants')">
+            </div>
+
+            <div class="match-result" id="matchResult" style="display: none;">
+                <div class="match-score" id="matchScore">85%</div>
+                <div class="match-label" id="matchLabel">Great Match!</div>
+                <div class="match-desc" id="matchDesc">These colors complement each other well.</div>
+                <div class="color-comparison" id="colorComparison"></div>
+            </div>
+
+            <button class="control-btn primary" style="width: 100%; max-width: 300px; margin: 0 auto; display: block;"
+                onclick="checkOutfitMatch()" id="checkMatchBtn" disabled>
+                ✨ Check Match
+            </button>
+        </div>
+
+        <!-- ========== TAB 3: COLOR ANALYSIS ========== -->
+        <div class="tab-content" id="tab-analyze">
+            <div class="controls">
+                <button class="control-btn primary" onclick="document.getElementById('analyzeInput').click()"
+                    style="grid-column: span 2;">
+                    📁 Upload Image for Analysis
+                </button>
+                <input type="file" id="analyzeInput" accept="image/*" style="display: none;"
+                    onchange="handleAnalyzeUpload(event)">
+            </div>
+
+            <div class="placeholder" id="analyzePlaceholder">
+                <div class="icon">📊</div>
+                <div>Upload an image to see color analysis</div>
+            </div>
+
+            <div class="analysis-report" id="analysisReport" style="display: none;">
+                <div class="report-header">
+                    <div class="report-title">🎨 Dominant Colors</div>
+                    <span id="colorCount">0 colors</span>
+                </div>
+                <div class="palette-grid" id="paletteGrid"></div>
+
+                <div class="confusion-section">
+                    <div class="confusion-title">⚠️ Potential Color Confusions</div>
+                    <div id="confusionList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Copied!</div>
+    <video id="video" autoplay playsinline style="display: none;"></video>
+    <canvas id="tempCanvas" style="display: none;"></canvas>
+
+    <script>
+        // ========== GLOBALS ==========
+        const video = document.getElementById('video');
+        const canvasNormal = document.getElementById('canvasNormal');
+        const canvasProtan = document.getElementById('canvasProtan');
+        const canvasDeutan = document.getElementById('canvasDeutan');
+        const canvasTritan = document.getElementById('canvasTritan');
+        const tempCanvas = document.getElementById('tempCanvas');
+
+        const ctxNormal = canvasNormal.getContext('2d');
+        const ctxProtan = canvasProtan.getContext('2d');
+        const ctxDeutan = canvasDeutan.getContext('2d');
+        const ctxTritan = canvasTritan.getContext('2d');
+        const tempCtx = tempCanvas.getContext('2d');
+
+        let isRunning = false;
+        let currentHex = '', currentRgb = '';
+        let shirtColor = null, pantsColor = null;
+        let shirtImage = null, pantsImage = null;
+
+        // Color database
+        const colorDatabase = [
+            { name: 'Red', r: [180, 255], g: [0, 80], b: [0, 80], category: 'Red' },
+            { name: 'Dark Red', r: [100, 180], g: [0, 50], b: [0, 50], category: 'Red' },
+            { name: 'Orange', r: [230, 255], g: [100, 180], b: [0, 70], category: 'Orange' },
+            { name: 'Yellow', r: [230, 255], g: [220, 255], b: [0, 100], category: 'Yellow' },
+            { name: 'Gold', r: [200, 255], g: [170, 220], b: [0, 80], category: 'Yellow' },
+            { name: 'Green', r: [0, 100], g: [150, 255], b: [0, 100], category: 'Green' },
+            { name: 'Dark Green', r: [0, 80], g: [80, 150], b: [0, 80], category: 'Green' },
+            { name: 'Lime', r: [100, 200], g: [200, 255], b: [0, 100], category: 'Green' },
+            { name: 'Teal', r: [0, 100], g: [120, 180], b: [120, 180], category: 'Cyan' },
+            { name: 'Cyan', r: [0, 120], g: [200, 255], b: [220, 255], category: 'Cyan' },
+            { name: 'Blue', r: [0, 100], g: [0, 150], b: [180, 255], category: 'Blue' },
+            { name: 'Dark Blue', r: [0, 60], g: [0, 100], b: [120, 180], category: 'Blue' },
+            { name: 'Navy', r: [0, 60], g: [0, 80], b: [80, 160], category: 'Blue' },
+            { name: 'Sky Blue', r: [100, 180], g: [180, 230], b: [230, 255], category: 'Blue' },
+            { name: 'Light Blue', r: [150, 220], g: [200, 245], b: [230, 255], category: 'Blue' },
+            { name: 'Purple', r: [100, 180], g: [0, 100], b: [150, 230], category: 'Purple' },
+            { name: 'Violet', r: [120, 180], g: [60, 130], b: [180, 250], category: 'Purple' },
+            { name: 'Magenta', r: [200, 255], g: [0, 100], b: [180, 255], category: 'Purple' },
+            { name: 'Pink', r: [230, 255], g: [150, 210], b: [180, 240], category: 'Pink' },
+            { name: 'Hot Pink', r: [230, 255], g: [50, 130], b: [150, 200], category: 'Pink' },
+            { name: 'Brown', r: [120, 180], g: [60, 120], b: [20, 80], category: 'Brown' },
+            { name: 'Tan', r: [190, 230], g: [150, 200], b: [120, 170], category: 'Brown' },
+            { name: 'Beige', r: [220, 255], g: [200, 245], b: [170, 220], category: 'Neutral' },
+            { name: 'White', r: [240, 255], g: [240, 255], b: [240, 255], category: 'Neutral' },
+            { name: 'Light Gray', r: [190, 240], g: [190, 240], b: [190, 240], category: 'Neutral' },
+            { name: 'Gray', r: [120, 190], g: [120, 190], b: [120, 190], category: 'Neutral' },
+            { name: 'Dark Gray', r: [60, 120], g: [60, 120], b: [60, 120], category: 'Neutral' },
+            { name: 'Black', r: [0, 60], g: [0, 60], b: [0, 60], category: 'Neutral' }
+        ];
+
+        // ========== CVD SIMULATION (Machado et al. 2009 - Validated Matrices) ==========
+        // These matrices directly transform sRGB values and are widely tested
+
+        const cvdMatrices = {
+            // Protanopia (100% severity) - Cannot see red
+            protan: [
+                [0.152286, 1.052583, -0.204868],
+                [0.114503, 0.786281, 0.099216],
+                [-0.003882, -0.048116, 1.051998]
+            ],
+            // Deuteranopia (100% severity) - Cannot see green
+            deutan: [
+                [0.367322, 0.860646, -0.227968],
+                [0.280085, 0.672501, 0.047414],
+                [-0.011820, 0.042940, 0.968881]
+            ],
+            // Tritanopia (100% severity) - Cannot see blue
+            tritan: [
+                [1.255528, -0.076749, -0.178779],
+                [-0.078411, 0.930809, 0.147602],
+                [0.004733, 0.691367, 0.303900]
+            ]
+        };
+
+        // ========== TABS ==========
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        // ========== TAB 1: COLOR DETECTION ==========
+        [canvasNormal, canvasProtan, canvasDeutan, canvasTritan].forEach(canvas => {
+            canvas.addEventListener('click', (e) => detectAtPoint(e, canvas));
+        });
+
+        async function toggleCamera() {
+            if (isRunning) { stopCamera(); }
+            else { await startCamera(); }
+        }
+
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                video.srcObject = stream;
+                isRunning = true;
+                document.getElementById('cameraBtn').textContent = '⏹️ Stop';
+                document.getElementById('cameraBtn').classList.add('active');
+                video.onloadedmetadata = () => { setupCanvases(video.videoWidth, video.videoHeight); showUI(); detectLoop(); };
+            } catch (err) { alert('Camera access denied.'); }
+        }
+
+        function stopCamera() {
+            isRunning = false;
+            if (video.srcObject) video.srcObject.getTracks().forEach(t => t.stop());
+            document.getElementById('cameraBtn').textContent = '📷 Start Camera';
+            document.getElementById('cameraBtn').classList.remove('active');
+        }
+
+        function handleUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            stopCamera();
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    setupCanvases(img.width, img.height);
+                    ctxNormal.drawImage(img, 0, 0);
+                    applyCVD('protan', ctxNormal, ctxProtan);
+                    applyCVD('deutan', ctxNormal, ctxDeutan);
+                    applyCVD('tritan', ctxNormal, ctxTritan);
+                    showUI();
+                    detectColorAt(img.width / 2, img.height / 2);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function setupCanvases(w, h) {
+            [canvasNormal, canvasProtan, canvasDeutan, canvasTritan].forEach(c => { c.width = w; c.height = h; });
+        }
+
+        function showUI() {
+            document.getElementById('placeholder').style.display = 'none';
+            document.getElementById('visionGrid').style.display = 'grid';
+            document.getElementById('cvdColors').style.display = 'grid';
+            document.getElementById('colorDisplay').style.display = 'block';
+        }
+
+        function detectLoop() {
+            if (!isRunning) return;
+            ctxNormal.drawImage(video, 0, 0);
+            applyCVD('protan', ctxNormal, ctxProtan);
+            applyCVD('deutan', ctxNormal, ctxDeutan);
+            applyCVD('tritan', ctxNormal, ctxTritan);
+            detectColorAt(canvasNormal.width / 2, canvasNormal.height / 2);
+            requestAnimationFrame(detectLoop);
+        }
+
+        // CVD simulation using Machado matrices (direct RGB transformation)
+        function applyCVD(type, srcCtx, dstCtx) {
+            const imgData = srcCtx.getImageData(0, 0, srcCtx.canvas.width, srcCtx.canvas.height);
+            const d = imgData.data;
+            const m = cvdMatrices[type];
+
+            for (let i = 0; i < d.length; i += 4) {
+                const r = d[i];
+                const g = d[i + 1];
+                const b = d[i + 2];
+
+                // Apply transformation matrix
+                d[i] = Math.max(0, Math.min(255, Math.round(m[0][0] * r + m[0][1] * g + m[0][2] * b)));
+                d[i + 1] = Math.max(0, Math.min(255, Math.round(m[1][0] * r + m[1][1] * g + m[1][2] * b)));
+                d[i + 2] = Math.max(0, Math.min(255, Math.round(m[2][0] * r + m[2][1] * g + m[2][2] * b)));
+            }
+
+            dstCtx.putImageData(imgData, 0, 0);
+        }
+
+        function detectAtPoint(e, canvas) {
+            const rect = canvas.getBoundingClientRect();
+            detectColorAt((e.clientX - rect.left) / rect.width * canvas.width, (e.clientY - rect.top) / rect.height * canvas.height);
+        }
+
+        function detectColorAt(x, y) {
+            x = Math.max(0, Math.min(canvasNormal.width - 1, Math.floor(x)));
+            y = Math.max(0, Math.min(canvasNormal.height - 1, Math.floor(y)));
+            const np = ctxNormal.getImageData(x, y, 1, 1).data;
+            const pp = ctxProtan.getImageData(x, y, 1, 1).data;
+            const dp = ctxDeutan.getImageData(x, y, 1, 1).data;
+            const tp = ctxTritan.getImageData(x, y, 1, 1).data;
+            updateColorDisplay(np[0], np[1], np[2]);
+            updateCVDSwatches(np, pp, dp, tp);
+        }
+
+        function updateColorDisplay(r, g, b) {
+            currentHex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+            currentRgb = `${r}, ${g}, ${b}`;
+            const hsl = rgbToHsl(r, g, b);
+            document.getElementById('colorBox').style.background = `rgb(${r},${g},${b})`;
+            document.getElementById('colorName').textContent = getColorName(r, g, b);
+            document.getElementById('hexValue').textContent = currentHex;
+            document.getElementById('rgbValue').textContent = currentRgb;
+            document.getElementById('hslValue').textContent = `${hsl.h}°, ${hsl.s}%, ${hsl.l}%`;
+            document.getElementById('brightnessValue').textContent = Math.round((r + g + b) / 3 / 255 * 100) + '%';
+        }
+
+        function updateCVDSwatches(n, p, d, t) {
+            document.getElementById('swatchNormal').style.background = `rgb(${n[0]},${n[1]},${n[2]})`;
+            document.getElementById('swatchProtan').style.background = `rgb(${p[0]},${p[1]},${p[2]})`;
+            document.getElementById('swatchDeutan').style.background = `rgb(${d[0]},${d[1]},${d[2]})`;
+            document.getElementById('swatchTritan').style.background = `rgb(${t[0]},${t[1]},${t[2]})`;
+            document.getElementById('nameNormal').textContent = getColorName(n[0], n[1], n[2]);
+            document.getElementById('nameProtan').textContent = getColorName(p[0], p[1], p[2]);
+            document.getElementById('nameDeutan').textContent = getColorName(d[0], d[1], d[2]);
+            document.getElementById('nameTritan').textContent = getColorName(t[0], t[1], t[2]);
+        }
+
+        // ========== TAB 2: OUTFIT MATCHER ==========
+        function handleOutfitUpload(event, type) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const box = document.getElementById(type + 'Box');
+                    box.innerHTML = `<img src="${e.target.result}" alt="${type}">`;
+                    box.classList.add('has-image');
+
+                    // Extract dominant color
+                    tempCanvas.width = img.width;
+                    tempCanvas.height = img.height;
+                    tempCtx.drawImage(img, 0, 0);
+                    const color = getDominantColor(tempCtx, img.width, img.height);
+
+                    if (type === 'shirt') { shirtColor = color; shirtImage = img; }
+                    else { pantsColor = color; pantsImage = img; }
+
+                    if (shirtColor && pantsColor) {
+                        document.getElementById('checkMatchBtn').disabled = false;
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function getDominantColor(ctx, w, h) {
+            const imgData = ctx.getImageData(0, 0, w, h).data;
+
+            // Separate dark, mid, and light pixels
+            let darkPixels = [], midPixels = [], lightPixels = [];
+
+            for (let i = 0; i < imgData.length; i += 16) {
+                const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
+                const brightness = (r + g + b) / 3;
+
+                if (brightness < 60) {
+                    darkPixels.push({ r, g, b });
+                } else if (brightness > 220) {
+                    lightPixels.push({ r, g, b });
+                } else {
+                    midPixels.push({ r, g, b });
+                }
+            }
+
+            // Determine which group is the clothing (not background)
+            // Background is usually white/light in product photos
+            let pixelsToUse;
+
+            // If >40% of image is light (white background), use dark or mid pixels
+            const totalSampled = darkPixels.length + midPixels.length + lightPixels.length;
+            const lightRatio = lightPixels.length / totalSampled;
+
+            if (lightRatio > 0.3) {
+                // Has white background - clothing is in dark or mid pixels
+                if (darkPixels.length > midPixels.length * 0.3) {
+                    // Significant dark pixels - likely black/dark clothing
+                    pixelsToUse = darkPixels;
+                } else if (midPixels.length > 0) {
+                    pixelsToUse = midPixels;
+                } else {
+                    pixelsToUse = darkPixels.length > 0 ? darkPixels : lightPixels;
+                }
+            } else {
+                // No obvious white background - use all non-white pixels
+                pixelsToUse = [...darkPixels, ...midPixels];
+                if (pixelsToUse.length === 0) pixelsToUse = lightPixels;
+            }
+
+            // Calculate average of selected pixels
+            if (pixelsToUse.length === 0) {
+                return { r: 128, g: 128, b: 128 };
+            }
+
+            let rSum = 0, gSum = 0, bSum = 0;
+            for (const p of pixelsToUse) {
+                rSum += p.r; gSum += p.g; bSum += p.b;
+            }
+
+            return {
+                r: Math.round(rSum / pixelsToUse.length),
+                g: Math.round(gSum / pixelsToUse.length),
+                b: Math.round(bSum / pixelsToUse.length)
+            };
+        }
+
+        function checkOutfitMatch() {
+            if (!shirtColor || !pantsColor) return;
+
+            const score = calculateMatchScore(shirtColor, pantsColor);
+            const resultDiv = document.getElementById('matchResult');
+            const scoreEl = document.getElementById('matchScore');
+            const labelEl = document.getElementById('matchLabel');
+            const descEl = document.getElementById('matchDesc');
+
+            resultDiv.style.display = 'block';
+            scoreEl.textContent = score + '%';
+            scoreEl.className = 'match-score ' + (score >= 80 ? 'great' : score >= 60 ? 'good' : score >= 40 ? 'okay' : 'poor');
+
+            if (score >= 80) { labelEl.textContent = '✨ Great Match!'; descEl.textContent = 'These colors complement each other beautifully!'; }
+            else if (score >= 60) { labelEl.textContent = '👍 Good Match'; descEl.textContent = 'These colors work well together.'; }
+            else if (score >= 40) { labelEl.textContent = '🤔 Okay Match'; descEl.textContent = 'These colors might work, but consider alternatives.'; }
+            else { labelEl.textContent = '⚠️ Poor Match'; descEl.textContent = 'These colors may clash. Try different combinations.'; }
+
+            document.getElementById('colorComparison').innerHTML = `
+                <div class="comparison-item">
+                    <div class="comparison-swatch" style="background: rgb(${shirtColor.r},${shirtColor.g},${shirtColor.b})"></div>
+                    <div>${getColorName(shirtColor.r, shirtColor.g, shirtColor.b)}</div>
+                </div>
+                <div style="font-size: 2rem;">+</div>
+                <div class="comparison-item">
+                    <div class="comparison-swatch" style="background: rgb(${pantsColor.r},${pantsColor.g},${pantsColor.b})"></div>
+                    <div>${getColorName(pantsColor.r, pantsColor.g, pantsColor.b)}</div>
+                </div>
+            `;
+        }
+
+        function calculateMatchScore(c1, c2) {
+            // Convert to HSL for better comparison
+            const hsl1 = rgbToHsl(c1.r, c1.g, c1.b);
+            const hsl2 = rgbToHsl(c2.r, c2.g, c2.b);
+
+            // Neutrals match with everything
+            if (hsl1.s < 15 || hsl2.s < 15) return 90;
+
+            // Complementary colors (opposite on wheel)
+            const hueDiff = Math.abs(hsl1.h - hsl2.h);
+            if (hueDiff > 150 && hueDiff < 210) return 85;
+
+            // Analogous colors (close on wheel)
+            if (hueDiff < 40 || hueDiff > 320) return 80;
+
+            // Triadic
+            if ((hueDiff > 110 && hueDiff < 130) || (hueDiff > 230 && hueDiff < 250)) return 75;
+
+            // Similar saturation and lightness help
+            const satDiff = Math.abs(hsl1.s - hsl2.s);
+            const lightDiff = Math.abs(hsl1.l - hsl2.l);
+
+            let score = 50;
+            if (satDiff < 20) score += 15;
+            if (lightDiff < 20) score += 15;
+            if (lightDiff > 30) score += 10; // Contrast can be good
+
+            return Math.min(100, Math.max(20, score));
+        }
+
+        // ========== TAB 3: COLOR ANALYSIS ==========
+        function handleAnalyzeUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    tempCanvas.width = img.width;
+                    tempCanvas.height = img.height;
+                    tempCtx.drawImage(img, 0, 0);
+                    analyzeImage(tempCtx, img.width, img.height);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function analyzeImage(ctx, w, h) {
+            const imgData = ctx.getImageData(0, 0, w, h).data;
+            const colorCounts = {};
+
+            // Sample pixels and group by color name
+            for (let i = 0; i < imgData.length; i += 20) {
+                const r = imgData[i], g = imgData[i + 1], b = imgData[i + 2];
+                const name = getColorName(r, g, b);
+                if (!colorCounts[name]) colorCounts[name] = { count: 0, r: 0, g: 0, b: 0 };
+                colorCounts[name].count++;
+                colorCounts[name].r += r;
+                colorCounts[name].g += g;
+                colorCounts[name].b += b;
+            }
+
+            // Sort by count and get top colors
+            const sorted = Object.entries(colorCounts)
+                .map(([name, data]) => ({
+                    name,
+                    count: data.count,
+                    r: Math.round(data.r / data.count),
+                    g: Math.round(data.g / data.count),
+                    b: Math.round(data.b / data.count)
+                }))
+                .sort((a, b) => b.count - a.count)
+                .slice(0, 8);
+
+            const total = sorted.reduce((sum, c) => sum + c.count, 0);
+
+            // Display palette
+            document.getElementById('analyzePlaceholder').style.display = 'none';
+            document.getElementById('analysisReport').style.display = 'block';
+            document.getElementById('colorCount').textContent = sorted.length + ' colors';
+
+            document.getElementById('paletteGrid').innerHTML = sorted.map(c => `
+                <div class="palette-item">
+                    <div class="palette-swatch" style="background: rgb(${c.r},${c.g},${c.b})"></div>
+                    <div class="palette-name">${c.name}</div>
+                    <div class="palette-percent">${Math.round(c.count / total * 100)}%</div>
+                </div>
+            `).join('');
+
+            // Find potential confusions
+            const confusions = findColorConfusions(sorted);
+            document.getElementById('confusionList').innerHTML = confusions.length ? confusions.map(c => `
+                <div class="confusion-item">
+                    <div class="confusion-swatches">
+                        <div class="confusion-swatch" style="background: rgb(${c.color1.r},${c.color1.g},${c.color1.b})"></div>
+                        <div class="confusion-swatch" style="background: rgb(${c.color2.r},${c.color2.g},${c.color2.b})"></div>
+                    </div>
+                    <div class="confusion-text">${c.color1.name} & ${c.color2.name} may look similar</div>
+                    <div class="confusion-type">${c.type}</div>
+                </div>
+            `).join('') : '<p style="color: var(--text-muted);">No major color confusions detected! ✓</p>';
+        }
+
+        function findColorConfusions(colors) {
+            const confusions = [];
+            const confusionPairs = [
+                { types: ['Red', 'Green', 'Brown', 'Orange'], cvd: 'Protanopia/Deuteranopia' },
+                { types: ['Blue', 'Purple', 'Pink'], cvd: 'Protanopia' },
+                { types: ['Blue', 'Green', 'Cyan'], cvd: 'Tritanopia' },
+                { types: ['Yellow', 'Light Gray', 'White'], cvd: 'Tritanopia' }
+            ];
+
+            for (let i = 0; i < colors.length; i++) {
+                for (let j = i + 1; j < colors.length; j++) {
+                    for (const pair of confusionPairs) {
+                        if (pair.types.includes(colors[i].name) && pair.types.includes(colors[j].name) && colors[i].name !== colors[j].name) {
+                            confusions.push({ color1: colors[i], color2: colors[j], type: pair.cvd });
+                        }
+                    }
+                }
+            }
+            return confusions.slice(0, 4);
+        }
+
+        // ========== UTILITIES ==========
+        function getColorName(r, g, b) {
+            const maxDiff = Math.max(Math.abs(r - g), Math.abs(g - b), Math.abs(r - b));
+            if (maxDiff < 25) {
+                const avg = (r + g + b) / 3;
+                if (avg > 240) return 'White';
+                if (avg > 190) return 'Light Gray';
+                if (avg > 120) return 'Gray';
+                if (avg > 60) return 'Dark Gray';
+                return 'Black';
+            }
+            for (const c of colorDatabase) {
+                if (r >= c.r[0] && r <= c.r[1] && g >= c.g[0] && g <= c.g[1] && b >= c.b[0] && b <= c.b[1]) return c.name;
+            }
+            const hsl = rgbToHsl(r, g, b);
+            if (hsl.s < 15) return hsl.l > 50 ? 'Light Gray' : 'Dark Gray';
+            if (hsl.h < 15 || hsl.h >= 345) return 'Red';
+            if (hsl.h < 45) return 'Orange';
+            if (hsl.h < 70) return 'Yellow';
+            if (hsl.h < 165) return 'Green';
+            if (hsl.h < 195) return 'Cyan';
+            if (hsl.h < 260) return 'Blue';
+            if (hsl.h < 290) return 'Purple';
+            return 'Pink';
+        }
+
+        function rgbToHsl(r, g, b) {
+            r /= 255; g /= 255; b /= 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+            if (max === min) { h = s = 0; }
+            else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+                    case g: h = ((b - r) / d + 2) / 6; break;
+                    case b: h = ((r - g) / d + 4) / 6; break;
+                }
+            }
+            return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+        }
+
+        function copyToClipboard(type) {
+            const text = type === 'hex' ? currentHex : `rgb(${currentRgb})`;
+            navigator.clipboard.writeText(text).then(() => showToast(`Copied: ${text}`));
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2000);
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Color Tests - ColorVision</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <style>
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 80px 20px 40px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        /* Test Selection */
+        .test-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .test-tab {
+            padding: 12px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .test-tab:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--primary);
+        }
+
+        .test-tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-color: var(--primary);
+            color: #000;
+        }
+
+        .test-panel {
+            display: none;
+        }
+
+        .test-panel.active {
+            display: block;
+        }
+
+        /* D-15 Color Arrangement */
+        .d15-instruction {
+            text-align: center;
+            padding: 20px;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+        }
+
+        .d15-instruction h3 {
+            margin-bottom: 8px;
+        }
+
+        .d15-reference {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .d15-reference-box {
+            width: 60px;
+            height: 60px;
+            border-radius: var(--radius-md);
+            border: 3px solid #fff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .d15-colors {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            padding: 20px;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            min-height: 100px;
+            margin-bottom: 20px;
+        }
+
+        .d15-color {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-sm);
+            cursor: grab;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .d15-color:hover {
+            transform: scale(1.1);
+            border-color: #fff;
+        }
+
+        .d15-color.selected {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .d15-color.dragging {
+            opacity: 0.5;
+        }
+
+        .d15-arrangement {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px dashed var(--border-subtle);
+            border-radius: var(--radius-lg);
+            min-height: 100px;
+            margin-bottom: 20px;
+        }
+
+        .d15-arrangement::before {
+            content: 'Drop colors here in order →';
+            color: var(--text-muted);
+            position: absolute;
+            display: none;
+        }
+
+        .d15-arrangement:empty::before {
+            display: block;
+            position: relative;
+        }
+
+
+        /* Severity Test */
+        .severity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .severity-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .severity-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .severity-card.selected {
+            border-color: var(--primary);
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .severity-swatch {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius-md);
+            margin: 0 auto 12px;
+        }
+
+        .severity-question {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .severity-options {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .severity-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .severity-btn:hover {
+            background: var(--bg-card-hover);
+        }
+
+        .severity-btn.yes {
+            border-color: var(--accent-success);
+            color: var(--accent-success);
+        }
+
+        .severity-btn.no {
+            border-color: var(--accent-danger);
+            color: var(--accent-danger);
+        }
+
+        /* Progress & Results */
+        .test-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin: 0 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent-success));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .result-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            text-align: center;
+        }
+
+        .result-score {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .result-score.excellent {
+            color: var(--accent-success);
+        }
+
+        .result-score.good {
+            color: var(--primary);
+        }
+
+        .result-score.fair {
+            color: var(--accent-warning);
+        }
+
+        .result-score.poor {
+            color: var(--accent-danger);
+        }
+
+        .result-label {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .result-desc {
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .btn-primary {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            border-radius: var(--radius-md);
+            color: #000;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--primary-glow);
+        }
+
+        .btn-secondary {
+            padding: 12px 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 15px;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--primary);
+        }
+
+        @media (max-width: 500px) {
+            .match-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .d15-color {
+                width: 40px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <a href="../index.html" class="back-btn">← Back</a>
+
+    <div class="test-container">
+        <div class="page-header fade-in">
+            <h1>🧪 Advanced Color Tests</h1>
+            <p>Comprehensive color vision assessment</p>
+        </div>
+
+        <!-- Test Selection Tabs -->
+        <div class="test-tabs fade-in">
+            <button class="test-tab active" onclick="showTest('d15')">🎨 D-15 Arrangement</button>
+            <button class="test-tab" onclick="showTest('severity')">📊 Severity Check</button>
+        </div>
+
+        <!-- D-15 Color Arrangement Test -->
+        <div class="test-panel active" id="panel-d15">
+            <div class="d15-instruction">
+                <h3>Farnsworth D-15 Color Arrangement</h3>
+                <p>Arrange the colors in order from the reference color. Click colors to select and place them.</p>
+            </div>
+
+            <div class="d15-reference">
+                <div class="d15-reference-box" id="d15-ref" style="background: hsl(200, 50%, 50%)"></div>
+            </div>
+            <p style="text-align: center; margin-bottom: 20px; color: var(--primary); font-weight: 600;" id="d15-hint">
+                👆 Pick the color closest to this reference
+            </p>
+
+            <p style="text-align: center; margin-bottom: 10px; color: var(--text-muted);">Available Colors (click to
+                add):</p>
+            <div class="d15-colors" id="d15-available"></div>
+
+            <p style="text-align: center; margin-bottom: 10px; color: var(--text-muted);">Your Arrangement (in order):
+            </p>
+            <div class="d15-arrangement" id="d15-arranged"></div>
+
+            <div style="text-align: center;">
+                <button class="btn-primary" onclick="checkD15()">Check Arrangement</button>
+                <button class="btn-secondary" onclick="resetD15()">Reset</button>
+            </div>
+
+            <div class="result-card" id="d15-result" style="display: none; margin-top: 20px;"></div>
+        </div>
+
+
+        <!-- Severity Assessment -->
+        <div class="test-panel" id="panel-severity">
+            <div class="d15-instruction">
+                <h3>Color Vision Severity Check</h3>
+                <p>Can you see the hidden number in each pattern?</p>
+            </div>
+
+            <div class="test-progress">
+                <span id="severity-question">1/8</span>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="severity-progress" style="width: 12.5%;"></div>
+                </div>
+                <span id="severity-score">Score: 0</span>
+            </div>
+
+            <div class="severity-grid" id="severity-test"></div>
+
+            <div class="result-card" id="severity-result" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // ========== TEST SWITCHING ==========
+        function showTest(testId) {
+            document.querySelectorAll('.test-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.test-panel').forEach(p => p.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('panel-' + testId).classList.add('active');
+        }
+
+        // ========== D-15 COLOR ARRANGEMENT TEST ==========
+        const d15Colors = [
+            { hue: 210, name: 'Blue' },
+            { hue: 225, name: 'Blue-Violet' },
+            { hue: 240, name: 'Violet' },
+            { hue: 270, name: 'Purple' },
+            { hue: 300, name: 'Magenta' },
+            { hue: 330, name: 'Pink' },
+            { hue: 0, name: 'Red' },
+            { hue: 30, name: 'Orange' },
+            { hue: 60, name: 'Yellow' },
+            { hue: 90, name: 'Yellow-Green' },
+            { hue: 120, name: 'Green' },
+            { hue: 150, name: 'Teal' },
+            { hue: 180, name: 'Cyan' }
+        ];
+
+        let d15Available = [];
+        let d15Arranged = [];
+
+        function initD15() {
+            d15Available = [...d15Colors].sort(() => Math.random() - 0.5);
+            d15Arranged = [];
+            renderD15();
+        }
+
+        function renderD15() {
+            const availableEl = document.getElementById('d15-available');
+            const arrangedEl = document.getElementById('d15-arranged');
+            const refEl = document.getElementById('d15-ref');
+
+            // Update reference color to the last arranged color (or initial blue if none)
+            if (d15Arranged.length > 0) {
+                const lastColor = d15Arranged[d15Arranged.length - 1];
+                refEl.style.background = `hsl(${lastColor.hue}, 60%, 50%)`;
+            } else {
+                refEl.style.background = 'hsl(200, 50%, 50%)'; // Initial reference
+            }
+
+            availableEl.innerHTML = d15Available.map((c, i) => `
+                <div class="d15-color" style="background: hsl(${c.hue}, 60%, 50%)" 
+                     onclick="selectD15(${i})" title="${c.name}"></div>
+            `).join('');
+
+            arrangedEl.innerHTML = d15Arranged.map((c, i) => `
+                <div class="d15-color" style="background: hsl(${c.hue}, 60%, 50%)" 
+                     onclick="removeD15(${i})" title="${c.name}"></div>
+            `).join('');
+        }
+
+        function selectD15(index) {
+            d15Arranged.push(d15Available[index]);
+            d15Available.splice(index, 1);
+            renderD15();
+        }
+
+        function removeD15(index) {
+            d15Available.push(d15Arranged[index]);
+            d15Arranged.splice(index, 1);
+            renderD15();
+        }
+
+        function resetD15() {
+            document.getElementById('d15-result').style.display = 'none';
+            initD15();
+        }
+
+        function checkD15() {
+            if (d15Arranged.length < d15Colors.length) {
+                alert('Please arrange all colors first!');
+                return;
+            }
+
+            // Calculate errors (distance from correct position)
+            let errors = 0;
+            const correctOrder = d15Colors.map(c => c.hue);
+
+            for (let i = 0; i < d15Arranged.length - 1; i++) {
+                const current = d15Arranged[i].hue;
+                const next = d15Arranged[i + 1].hue;
+                const diff = Math.abs(next - current);
+                if (diff > 45 && diff < 315) errors++;
+            }
+
+            const score = Math.max(0, 100 - (errors * 15));
+            let label, desc, scoreClass;
+
+            if (score >= 90) {
+                label = 'Excellent!';
+                desc = 'Your color arrangement is nearly perfect. You have excellent color discrimination.';
+                scoreClass = 'excellent';
+            } else if (score >= 70) {
+                label = 'Good';
+                desc = 'Minor color confusion detected. Your color vision is generally good.';
+                scoreClass = 'good';
+            } else if (score >= 50) {
+                label = 'Moderate';
+                desc = 'Some color confusion detected. Consider consulting an eye specialist.';
+                scoreClass = 'fair';
+            } else {
+                label = 'Significant';
+                desc = 'Significant color confusion detected. Please consult an eye care professional.';
+                scoreClass = 'poor';
+            }
+
+            document.getElementById('d15-result').style.display = 'block';
+            document.getElementById('d15-result').innerHTML = `
+                <div class="result-score ${scoreClass}">${score}%</div>
+                <div class="result-label">${label}</div>
+                <div class="result-desc">${desc}</div>
+                <button class="btn-primary" onclick="resetD15()">Try Again</button>
+            `;
+        }
+
+
+        // ========== SEVERITY ASSESSMENT ==========
+        const severityQuestions = [
+            { colors: ['#FF0000', '#00FF00'], question: 'Can you clearly distinguish these colors?', type: 'protan' },
+            { colors: ['#FF6600', '#99CC00'], question: 'Are these colors different to you?', type: 'deutan' },
+            { colors: ['#0000FF', '#FFFF00'], question: 'Can you tell these apart easily?', type: 'tritan' },
+            { colors: ['#CC3366', '#336699'], question: 'Are these clearly different?', type: 'general' },
+            { colors: ['#FF9900', '#669900'], question: 'Can you distinguish these?', type: 'deutan' },
+            { colors: ['#9933CC', '#339999'], question: 'Are these visibly different?', type: 'tritan' },
+            { colors: ['#FF3333', '#33AA33'], question: 'Can you see a clear difference?', type: 'protan' },
+            { colors: ['#FFCC00', '#00CCFF'], question: 'Are these easily distinguishable?', type: 'general' }
+        ];
+
+        let severityIndex = 0;
+        let severityScore = 0;
+
+        function initSeverity() {
+            severityIndex = 0;
+            severityScore = 0;
+            document.getElementById('severity-result').style.display = 'none';
+            loadSeverityQuestion();
+        }
+
+        function loadSeverityQuestion() {
+            if (severityIndex >= severityQuestions.length) {
+                showSeverityResult();
+                return;
+            }
+
+            const q = severityQuestions[severityIndex];
+            const testEl = document.getElementById('severity-test');
+
+            testEl.innerHTML = `
+                <div class="severity-card" style="grid-column: span 2;">
+                    <div style="display: flex; gap: 20px; justify-content: center; margin-bottom: 15px;">
+                        <div class="severity-swatch" style="background: ${q.colors[0]}"></div>
+                        <div class="severity-swatch" style="background: ${q.colors[1]}"></div>
+                    </div>
+                    <div class="severity-question">${q.question}</div>
+                    <div class="severity-options">
+                        <button class="severity-btn yes" onclick="answerSeverity(true)">✓ Yes, clearly</button>
+                        <button class="severity-btn" onclick="answerSeverity(false)">Somewhat</button>
+                        <button class="severity-btn no" onclick="answerSeverity(false)">✗ Hard to tell</button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('severity-question').textContent = `${severityIndex + 1}/${severityQuestions.length}`;
+            document.getElementById('severity-progress').style.width = `${(severityIndex + 1) / severityQuestions.length * 100}%`;
+            document.getElementById('severity-score').textContent = `Score: ${severityScore}`;
+        }
+
+        function answerSeverity(canSee) {
+            if (canSee) severityScore++;
+            severityIndex++;
+            loadSeverityQuestion();
+        }
+
+        function showSeverityResult() {
+            document.getElementById('severity-test').innerHTML = '';
+            const resultEl = document.getElementById('severity-result');
+            resultEl.style.display = 'block';
+
+            const percent = (severityScore / severityQuestions.length) * 100;
+            let label, desc, scoreClass;
+
+            if (percent >= 90) {
+                label = 'Normal Vision';
+                desc = 'Your color vision appears to be normal.';
+                scoreClass = 'excellent';
+            } else if (percent >= 70) {
+                label = 'Mild Deficiency';
+                desc = 'You may have a mild color vision deficiency.';
+                scoreClass = 'good';
+            } else if (percent >= 50) {
+                label = 'Moderate Deficiency';
+                desc = 'Moderate color confusion detected. Consider consulting a specialist.';
+                scoreClass = 'fair';
+            } else {
+                label = 'Significant Deficiency';
+                desc = 'Please consult an eye care professional for a comprehensive evaluation.';
+                scoreClass = 'poor';
+            }
+
+            resultEl.innerHTML = `
+                <div class="result-score ${scoreClass}">${severityScore}/${severityQuestions.length}</div>
+                <div class="result-label">${label}</div>
+                <div class="result-desc">${desc}</div>
+                <button class="btn-primary" onclick="initSeverity()">Try Again</button>
+                <br>
+                <button class="btn-secondary" onclick="window.location.href='result.html'">View Full Results</button>
+            `;
+        }
+
+        // Initialize all tests
+        initD15();
+        initSeverity();
+    </script>
+</body>
+
+</html>

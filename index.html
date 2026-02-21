@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColorVision - Color Blindness Assistance</title>
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="brand-icon">🎨</span>
+            <span class="brand-text">ColorVision</span>
+        </div>
+        <div class="nav-profile" onclick="location.href='pages/profile.html'">
+            <span class="profile-avatar" id="userAvatar">👤</span>
+            <span class="profile-name" id="userName">Guest</span>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1>Color Blindness Assistant</h1>
+            <p>Test your vision, detect colors, and navigate traffic safely with voice guidance</p>
+        </section>
+
+        <!-- Feature Cards -->
+        <section class="features-grid">
+            <!-- Color Blindness Test -->
+            <a href="pages/test.html" class="feature-card primary-card">
+                <div class="card-icon">🧪</div>
+                <div class="card-content">
+                    <h3>Color Blindness Test</h3>
+                    <p>Take the Ishihara plate test to check your color vision</p>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+
+            <!-- Live Color Detection -->
+            <a href="pages/live.html" class="feature-card">
+                <div class="card-icon">📷</div>
+                <div class="card-content">
+                    <h3>Live Color Detection</h3>
+                    <p>Point your camera to identify colors in real-time</p>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+
+            <!-- Traffic Helper - Most Important -->
+            <a href="pages/traffic.html" class="feature-card important-card">
+                <div class="card-badge">🔊 Voice Enabled</div>
+                <div class="card-icon">🚦</div>
+                <div class="card-content">
+                    <h3>Traffic Helper</h3>
+                    <p>Detect traffic lights & signals with voice announcements</p>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+
+            <!-- Advanced Tests - NEW -->
+            <a href="pages/advanced-test.html" class="feature-card">
+                <div class="card-badge">🆕 New</div>
+                <div class="card-icon">🧪</div>
+                <div class="card-content">
+                    <h3>Advanced Tests</h3>
+                    <p>D-15 arrangement, color matching, and severity check</p>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+
+            <!-- AI Color Correction Filter - NEW -->
+            <a href="pages/color-filter.html" class="feature-card important-card">
+                <div class="card-badge">🤖 AI Powered</div>
+                <div class="card-icon">🎨</div>
+                <div class="card-content">
+                    <h3>AI Color Correction</h3>
+                    <p>Real-time filter to enhance color perception</p>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+
+
+            <!-- Color Training Games - NEW -->
+            <a href="pages/color-games.html" class="feature-card">
+                <div class="card-badge">🎮 Games</div>
+                <div class="card-icon">🎯</div>
+                <div class="card-content">
+                    <h3>Color Training Games</h3>
+                    <p>Fun games to improve color perception</p>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+
+            <!-- Test History -->
+            <a href="pages/history.html" class="feature-card">
+                <div class="card-icon">📊</div>
+                <div class="card-content">
+                    <h3>Test History</h3>
+                    <p>View your past test results and track progress</p>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+
+            <!-- Improvement Tips -->
+            <a href="pages/tips.html" class="feature-card">
+                <div class="card-icon">💡</div>
+                <div class="card-content">
+                    <h3>Improvement Tips</h3>
+                    <p>Daily tips for living with color vision deficiency</p>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+
+            <!-- User Profile -->
+            <a href="pages/profile.html" class="feature-card">
+                <div class="card-icon">👤</div>
+                <div class="card-content">
+                    <h3>My Profile</h3>
+                    <p>Manage your profile and vision settings</p>
+                </div>
+                <span class="card-arrow">→</span>
+            </a>
+        </section>
+
+        <!-- Quick Stats -->
+        <section class="quick-stats" id="quickStats" style="display: none;">
+            <h2>Your Progress</h2>
+            <div class="stats-row">
+                <div class="stat-item">
+                    <span class="stat-value" id="totalTests">0</span>
+                    <span class="stat-label">Tests Taken</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="avgScore">-</span>
+                    <span class="stat-label">Avg Score</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="visionType">-</span>
+                    <span class="stat-label">Vision Type</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>ColorVision - Helping you see the world better</p>
+    </footer>
+
+    <script>
+        // Load user profile
+        document.addEventListener('DOMContentLoaded', () => {
+            const profile = JSON.parse(localStorage.getItem('cv_profile') || '{}');
+
+            if (profile.name) {
+                document.getElementById('userName').textContent = profile.name;
+            }
+            if (profile.avatar) {
+                document.getElementById('userAvatar').textContent = profile.avatar;
+            }
+
+            // Load stats
+            const history = JSON.parse(localStorage.getItem('cv_history') || '[]');
+            if (history.length > 0) {
+                document.getElementById('quickStats').style.display = 'block';
+                document.getElementById('totalTests').textContent = history.length;
+
+                const avgScore = Math.round(history.reduce((sum, h) => sum + h.percentage, 0) / history.length);
+                document.getElementById('avgScore').textContent = avgScore + '%';
+
+                const lastResult = history[history.length - 1];
+                if (lastResult && lastResult.resultType) {
+                    let shortType = lastResult.resultType.split(' ')[0];
+                    if (shortType === 'Normal') shortType = 'Normal';
+                    document.getElementById('visionType').textContent = shortType;
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

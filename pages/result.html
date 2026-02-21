@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Result - ColorVision</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <style>
+        .result-layout {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 80px 20px 40px;
+            text-align: center;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .result-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 32px 24px;
+            margin-bottom: 24px;
+        }
+
+        .result-badge {
+            display: inline-block;
+            padding: 12px 28px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: #000;
+            font-weight: 700;
+            font-size: 1rem;
+            border-radius: var(--radius-lg);
+            margin-bottom: 16px;
+        }
+
+        .result-message {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        /* Score Section */
+        .score-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .score-box {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--radius-lg);
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .score-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Error Analysis */
+        .error-section {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+        }
+
+        .error-title {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .error-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .error-row:last-child {
+            border-bottom: none;
+        }
+
+        .error-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .error-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .error-dot.red {
+            background: #ef4444;
+        }
+
+        .error-dot.green {
+            background: #22c55e;
+        }
+
+        .error-dot.blue {
+            background: #3b82f6;
+        }
+
+        .error-count {
+            font-weight: 700;
+        }
+
+        /* Actions */
+        .actions {
+            display: grid;
+            gap: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <a href="../index.html" class="back-btn">← Home</a>
+
+    <div class="result-layout">
+        <div class="page-header fade-in">
+            <h1>📊 Your Results</h1>
+            <p>Color Vision Test Complete</p>
+        </div>
+
+        <div class="result-card fade-in">
+            <div class="result-badge" id="visionType">Loading...</div>
+            <p class="result-message" id="message">Analyzing your results...</p>
+
+            <div class="score-grid">
+                <div class="score-box">
+                    <div class="score-value" id="scoreValue">0</div>
+                    <div class="score-label">Correct</div>
+                </div>
+                <div class="score-box">
+                    <div class="score-value" id="percentValue">0%</div>
+                    <div class="score-label">Accuracy</div>
+                </div>
+            </div>
+
+            <div class="error-section">
+                <div class="error-title">Error Analysis</div>
+                <div class="error-row">
+                    <div class="error-label">
+                        <span class="error-dot red"></span>
+                        Protan (Red) Errors
+                    </div>
+                    <span class="error-count" id="protanErr">0</span>
+                </div>
+                <div class="error-row">
+                    <div class="error-label">
+                        <span class="error-dot green"></span>
+                        Deutan (Green) Errors
+                    </div>
+                    <span class="error-count" id="deutanErr">0</span>
+                </div>
+                <div class="error-row">
+                    <div class="error-label">
+                        <span class="error-dot blue"></span>
+                        Tritan (Blue) Errors
+                    </div>
+                    <span class="error-count" id="tritanErr">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions fade-in">
+            <button class="btn btn-primary" onclick="location.href='test.html'">
+                🔄 Take Test Again
+            </button>
+            <button class="btn btn-secondary" onclick="location.href='history.html'">
+                📊 View History
+            </button>
+            <button class="btn btn-secondary" onclick="location.href='tips.html'">
+                💡 Improvement Tips
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const result = JSON.parse(localStorage.getItem('cb_result') || '{}');
+
+            if (!result.score && result.score !== 0) {
+                document.getElementById('visionType').textContent = 'No Results';
+                document.getElementById('message').textContent = 'Please take the test first.';
+                return;
+            }
+
+            document.getElementById('visionType').textContent = result.resultType || 'Unknown';
+            document.getElementById('message').textContent = result.message || '';
+            document.getElementById('scoreValue').textContent = result.score;
+            document.getElementById('percentValue').textContent = result.percentage + '%';
+            document.getElementById('protanErr').textContent = result.protanErrors || 0;
+            document.getElementById('deutanErr').textContent = result.deutanErrors || 0;
+            document.getElementById('tritanErr').textContent = result.tritanErrors || 0;
+        });
+    </script>
+</body>
+
+</html>

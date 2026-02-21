@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Improvement Tips - ColorVision</title>
+    <link rel="stylesheet" href="../css/global.css">
+</head>
+
+<body>
+    <a href="../index.html" class="back-btn">← Back</a>
+
+    <div class="page-container">
+        <div class="page-header fade-in">
+            <h1>💡 Improvement Tips</h1>
+            <p>Practical tips for daily life with color vision deficiency</p>
+        </div>
+
+        <!-- Daily Tip -->
+        <div class="card highlight-card fade-in">
+            <div class="tip-header">
+                <span class="tip-badge">💡 Tip of the Day</span>
+            </div>
+            <p class="daily-tip" id="dailyTip">Loading tip...</p>
+        </div>
+
+        <!-- Tips by Category -->
+        <div class="tips-section fade-in">
+            <h2 class="section-title">👔 Clothing & Fashion</h2>
+            <div class="tips-list">
+                <div class="tip-card">
+                    <span class="tip-icon">🏷️</span>
+                    <div class="tip-content">
+                        <h4>Label Your Clothes</h4>
+                        <p>Use braille labels or tags to identify clothing colors when shopping or organizing your
+                            wardrobe.</p>
+                    </div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-icon">👕</span>
+                    <div class="tip-content">
+                        <h4>Stick to Neutrals</h4>
+                        <p>Build a wardrobe around neutral colors (black, white, gray, navy) that match with everything.
+                        </p>
+                    </div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-icon">📱</span>
+                    <div class="tip-content">
+                        <h4>Use Color Detection Apps</h4>
+                        <p>Use the Live Color Detection feature in this app to identify clothing colors before
+                            purchasing.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tips-section fade-in">
+            <h2 class="section-title">🚗 Driving & Traffic</h2>
+            <div class="tips-list">
+                <div class="tip-card">
+                    <span class="tip-icon">🚦</span>
+                    <div class="tip-content">
+                        <h4>Learn Light Positions</h4>
+                        <p>Traffic lights always have the same order: Red on top, Yellow in middle, Green at bottom.</p>
+                    </div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-icon">🔊</span>
+                    <div class="tip-content">
+                        <h4>Use Traffic Light Detector</h4>
+                        <p>Our Traffic Light Detection feature with voice announcements can help you identify signals
+                            safely.</p>
+                    </div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-icon">⚡</span>
+                    <div class="tip-content">
+                        <h4>Watch Brightness Changes</h4>
+                        <p>Focus on which light is illuminated (brighter) rather than trying to distinguish specific
+                            colors.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tips-section fade-in">
+            <h2 class="section-title">🍳 Cooking & Food</h2>
+            <div class="tips-list">
+                <div class="tip-card">
+                    <span class="tip-icon">🥩</span>
+                    <div class="tip-content">
+                        <h4>Use a Meat Thermometer</h4>
+                        <p>Don't rely on meat color to check doneness. Use a digital thermometer for accurate readings.
+                        </p>
+                    </div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-icon">🍌</span>
+                    <div class="tip-content">
+                        <h4>Check Fruit Texture</h4>
+                        <p>Use texture and firmness instead of color to determine if fruits are ripe.</p>
+                    </div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-icon">📝</span>
+                    <div class="tip-content">
+                        <h4>Label Containers</h4>
+                        <p>Label spice jars and food containers with text instead of relying on color-coded lids.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tips-section fade-in">
+            <h2 class="section-title">💼 Work & Technology</h2>
+            <div class="tips-list">
+                <div class="tip-card">
+                    <span class="tip-icon">🖥️</span>
+                    <div class="tip-content">
+                        <h4>Enable Accessibility Features</h4>
+                        <p>Most devices have color blindness modes. Enable them in Settings > Accessibility.</p>
+                    </div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-icon">📊</span>
+                    <div class="tip-content">
+                        <h4>Use Patterns in Charts</h4>
+                        <p>When creating presentations, use patterns and labels along with colors to differentiate data.
+                        </p>
+                    </div>
+                </div>
+                <div class="tip-card">
+                    <span class="tip-icon">💬</span>
+                    <div class="tip-content">
+                        <h4>Communicate Your Needs</h4>
+                        <p>Let colleagues know about your CVD so they can provide written labels along with color codes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .highlight-card {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(0, 153, 204, 0.05));
+            border-color: rgba(0, 212, 255, 0.3);
+            margin-bottom: 32px;
+        }
+
+        .tip-header {
+            margin-bottom: 12px;
+        }
+
+        .tip-badge {
+            padding: 6px 14px;
+            background: var(--primary);
+            color: #000;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: var(--radius-sm);
+        }
+
+        .daily-tip {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: var(--text-primary);
+        }
+
+        .tips-section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+        }
+
+        .tips-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .tip-card {
+            display: flex;
+            gap: 16px;
+            padding: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            transition: var(--transition);
+        }
+
+        .tip-card:hover {
+            border-color: var(--border-glow);
+        }
+
+        .tip-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            flex-shrink: 0;
+        }
+
+        .tip-content h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .tip-content p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+    </style>
+
+    <script>
+        const dailyTips = [
+            "When buying fruits, ask the store assistant to help select ripe ones, or use texture and firmness as indicators.",
+            "Consider using apps or browser extensions that simulate how your designs look to people with normal color vision.",
+            "Keep your clothes organized by type and color section - ask someone to help label areas once.",
+            "Use the Live Color Detection feature to verify colors before making important decisions.",
+            "Take photos of your outfits that work well together for future reference.",
+            "When cooking meat, always use a thermometer - internal temperature is more reliable than color.",
+            "Ask website designers to use patterns and icons alongside colors for better accessibility.",
+            "Traffic lights: Red is always on top, Green is always on bottom. Use position, not just color.",
+            "Use high-contrast mode on your devices for easier text and interface reading.",
+            "When in doubt about a color, use this app's Live Detection feature for instant identification."
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get tip based on day of year
+            const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
+            const tipIndex = dayOfYear % dailyTips.length;
+            document.getElementById('dailyTip').textContent = dailyTips[tipIndex];
+        });
+    </script>
+</body>
+
+</html>

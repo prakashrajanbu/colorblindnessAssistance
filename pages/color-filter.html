@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Color Correction Filter - ColorVision</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <style>
+        .filter-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 80px 20px 40px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .video-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 700px) {
+            .video-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .video-box {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 15px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .video-box h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #000;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        #originalVideo,
+        #correctedCanvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .filter-controls {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 25px;
+            border: 1px solid var(--border-subtle);
+            margin-bottom: 20px;
+        }
+
+        .filter-controls h3 {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-type-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .filter-option {
+            padding: 15px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .filter-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .filter-option.active {
+            border-color: var(--primary);
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        .filter-option .icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .filter-option .name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .filter-option .desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .intensity-control {
+            margin-bottom: 20px;
+        }
+
+        .intensity-control label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .intensity-slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .intensity-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .intensity-value {
+            min-width: 50px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px var(--primary-glow);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+        }
+
+        .btn-danger {
+            background: rgba(255, 82, 82, 0.2);
+            color: var(--accent-danger);
+            border: 1px solid var(--accent-danger);
+        }
+
+        .info-card {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1) 0%, rgba(0, 212, 255, 0.1) 100%);
+            border: 1px solid var(--primary);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .info-card h4 {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent-danger);
+        }
+
+        .status-dot.active {
+            background: var(--accent-success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .comparison-mode {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-card);
+            border-radius: 26px;
+            transition: 0.3s;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.3s;
+        }
+
+        .toggle-switch input:checked+.toggle-slider {
+            background: var(--primary);
+        }
+
+        .toggle-switch input:checked+.toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .screenshot-preview {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .screenshot-preview img {
+            max-width: 100%;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--primary);
+        }
+
+        .screenshot-preview.show {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <a href="../index.html" class="back-btn">← Back</a>
+
+    <div class="filter-container">
+        <div class="page-header fade-in">
+            <h1>🎨 AI Color Correction Filter</h1>
+            <p>Real-time color enhancement for better color perception</p>
+        </div>
+
+        <div class="status-indicator">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Camera not started</span>
+        </div>
+
+        <div class="video-section fade-in">
+            <div class="video-box">
+                <h3>📹 Original View</h3>
+                <div class="video-wrapper">
+                    <video id="originalVideo" autoplay playsinline muted></video>
+                </div>
+            </div>
+            <div class="video-box">
+                <h3>✨ Color Corrected View</h3>
+                <div class="video-wrapper">
+                    <canvas id="correctedCanvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-controls fade-in">
+            <h3>🎯 Select Your Color Vision Type</h3>
+
+            <div class="filter-type-selector">
+                <div class="filter-option active" data-filter="protanopia" onclick="selectFilter('protanopia')">
+                    <div class="icon">🔴</div>
+                    <div class="name">Protanopia</div>
+                    <div class="desc">Red-blind</div>
+                </div>
+                <div class="filter-option" data-filter="deuteranopia" onclick="selectFilter('deuteranopia')">
+                    <div class="icon">🟢</div>
+                    <div class="name">Deuteranopia</div>
+                    <div class="desc">Green-blind</div>
+                </div>
+                <div class="filter-option" data-filter="tritanopia" onclick="selectFilter('tritanopia')">
+                    <div class="icon">🔵</div>
+                    <div class="name">Tritanopia</div>
+                    <div class="desc">Blue-blind</div>
+                </div>
+                <div class="filter-option" data-filter="enhanced" onclick="selectFilter('enhanced')">
+                    <div class="icon">⚡</div>
+                    <div class="name">Enhanced</div>
+                    <div class="desc">General boost</div>
+                </div>
+            </div>
+
+            <div class="intensity-control">
+                <label>🎚️ Correction Intensity</label>
+                <div class="slider-container">
+                    <input type="range" id="intensitySlider" class="intensity-slider" min="0" max="100" value="70">
+                    <span class="intensity-value" id="intensityValue">70%</span>
+                </div>
+            </div>
+
+            <div class="comparison-mode">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="splitView" onchange="toggleSplitView()">
+                    <span class="toggle-slider"></span>
+                </label>
+                <span>Split-view comparison mode</span>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="startBtn" onclick="startCamera()">
+                    <span>📷</span> Start Camera
+                </button>
+                <button class="btn btn-secondary" onclick="takeScreenshot()">
+                    <span>📸</span> Screenshot
+                </button>
+                <button class="btn btn-danger" id="stopBtn" onclick="stopCamera()" style="display: none;">
+                    <span>⏹️</span> Stop
+                </button>
+            </div>
+        </div>
+
+        <div class="screenshot-preview" id="screenshotPreview">
+            <h4>📸 Screenshot Captured</h4>
+            <img id="screenshotImg" src="" alt="Screenshot">
+            <a id="downloadLink" class="btn btn-primary" style="margin-top: 15px; display: inline-flex;"
+                download="color-corrected.png">
+                <span>💾</span> Download
+            </a>
+        </div>
+
+        <div class="info-card fade-in">
+            <h4>💡 How It Works</h4>
+            <p>
+                This AI-powered filter uses advanced daltonization algorithms to shift problematic colors
+                into ranges that are easier to distinguish. The filter analyzes each frame in real-time
+                and applies color transformations based on your selected color vision deficiency type.
+                <br><br>
+                <strong>Tips:</strong> Adjust the intensity slider to find the optimal level for your vision.
+                Use this while identifying colored objects, reading color-coded information, or navigating
+                environments with color signals.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let video = null;
+        let canvas = null;
+        let ctx = null;
+        let stream = null;
+        let animationId = null;
+        let currentFilter = 'protanopia';
+        let intensity = 0.7;
+        let splitView = false;
+
+        // Color correction matrices for different types of color blindness
+        const correctionMatrices = {
+            protanopia: {
+                // Shift red information to other channels
+                matrix: [
+                    0.0, 2.02344, -2.52581,
+                    0.0, 1.0, 0.0,
+                    0.0, 0.0, 1.0
+                ],
+                enhance: [1.5, 0.8, 1.0] // Boost red perception
+            },
+            deuteranopia: {
+                // Shift green information to other channels
+                matrix: [
+                    1.0, 0.0, 0.0,
+                    0.494207, 0.0, 1.24827,
+                    0.0, 0.0, 1.0
+                ],
+                enhance: [1.0, 1.5, 0.8] // Boost green perception
+            },
+            tritanopia: {
+                // Shift blue information to other channels
+                matrix: [
+                    1.0, 0.0, 0.0,
+                    0.0, 1.0, 0.0,
+                    -0.395913, 0.801109, 0.0
+                ],
+                enhance: [1.0, 0.8, 1.5] // Boost blue perception
+            },
+            enhanced: {
+                // General color enhancement
+                matrix: [
+                    1.2, 0.0, 0.0,
+                    0.0, 1.2, 0.0,
+                    0.0, 0.0, 1.2
+                ],
+                enhance: [1.3, 1.3, 1.3] // Boost all colors
+            }
+        };
+
+        function selectFilter(filterType) {
+            currentFilter = filterType;
+            document.querySelectorAll('.filter-option').forEach(opt => {
+                opt.classList.remove('active');
+            });
+            document.querySelector(`[data-filter="${filterType}"]`).classList.add('active');
+        }
+
+        document.getElementById('intensitySlider').addEventListener('input', function () {
+            intensity = this.value / 100;
+            document.getElementById('intensityValue').textContent = this.value + '%';
+        });
+
+        function toggleSplitView() {
+            splitView = document.getElementById('splitView').checked;
+        }
+
+        async function startCamera() {
+            try {
+                video = document.getElementById('originalVideo');
+                canvas = document.getElementById('correctedCanvas');
+                ctx = canvas.getContext('2d');
+
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: 'environment',
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    }
+                });
+
+                video.srcObject = stream;
+                await video.play();
+
+                canvas.width = video.videoWidth || 640;
+                canvas.height = video.videoHeight || 480;
+
+                document.getElementById('statusDot').classList.add('active');
+                document.getElementById('statusText').textContent = 'Camera active - Filter running';
+                document.getElementById('startBtn').style.display = 'none';
+                document.getElementById('stopBtn').style.display = 'flex';
+
+                processFrame();
+
+            } catch (error) {
+                console.error('Camera error:', error);
+                alert('Could not access camera. Please ensure camera permissions are granted.');
+            }
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+
+            document.getElementById('statusDot').classList.remove('active');
+            document.getElementById('statusText').textContent = 'Camera stopped';
+            document.getElementById('startBtn').style.display = 'flex';
+            document.getElementById('stopBtn').style.display = 'none';
+        }
+
+        function processFrame() {
+            if (!video || video.paused || video.ended) {
+                animationId = requestAnimationFrame(processFrame);
+                return;
+            }
+
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imageData.data;
+
+            const correction = correctionMatrices[currentFilter];
+
+            if (splitView) {
+                // Only process right half
+                for (let y = 0; y < canvas.height; y++) {
+                    for (let x = Math.floor(canvas.width / 2); x < canvas.width; x++) {
+                        const i = (y * canvas.width + x) * 4;
+                        applyCorrection(data, i, correction);
+                    }
+                }
+                // Draw split line
+                ctx.putImageData(imageData, 0, 0);
+                ctx.strokeStyle = '#00ff88';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(canvas.width / 2, 0);
+                ctx.lineTo(canvas.width / 2, canvas.height);
+                ctx.stroke();
+            } else {
+                // Process entire image
+                for (let i = 0; i < data.length; i += 4) {
+                    applyCorrection(data, i, correction);
+                }
+                ctx.putImageData(imageData, 0, 0);
+            }
+
+            animationId = requestAnimationFrame(processFrame);
+        }
+
+        function applyCorrection(data, i, correction) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+
+            // Apply daltonization matrix
+            let newR = r * correction.matrix[0] + g * correction.matrix[1] + b * correction.matrix[2];
+            let newG = r * correction.matrix[3] + g * correction.matrix[4] + b * correction.matrix[5];
+            let newB = r * correction.matrix[6] + g * correction.matrix[7] + b * correction.matrix[8];
+
+            // Apply enhancement
+            newR *= correction.enhance[0];
+            newG *= correction.enhance[1];
+            newB *= correction.enhance[2];
+
+            // Blend with original based on intensity
+            data[i] = Math.min(255, Math.max(0, r + (newR - r) * intensity));
+            data[i + 1] = Math.min(255, Math.max(0, g + (newG - g) * intensity));
+            data[i + 2] = Math.min(255, Math.max(0, b + (newB - b) * intensity));
+        }
+
+        function takeScreenshot() {
+            if (!canvas) {
+                alert('Please start the camera first');
+                return;
+            }
+
+            const dataUrl = canvas.toDataURL('image/png');
+            const preview = document.getElementById('screenshotPreview');
+            const img = document.getElementById('screenshotImg');
+            const link = document.getElementById('downloadLink');
+
+            img.src = dataUrl;
+            link.href = dataUrl;
+            preview.classList.add('show');
+
+            // Scroll to preview
+            preview.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Stop camera when page is hidden
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && stream) {
+                stopCamera();
+            }
+        });
+
+        // Load saved filter preference
+        document.addEventListener('DOMContentLoaded', () => {
+            const profile = JSON.parse(localStorage.getItem('cv_profile') || '{}');
+            if (profile.visionType) {
+                const typeMap = {
+                    'protanopia': 'protanopia',
+                    'protanomaly': 'protanopia',
+                    'deuteranopia': 'deuteranopia',
+                    'deuteranomaly': 'deuteranopia',
+                    'tritanopia': 'tritanopia',
+                    'tritanomaly': 'tritanopia'
+                };
+                const filter = typeMap[profile.visionType.toLowerCase()] || 'enhanced';
+                selectFilter(filter);
+            }
+        });
+    </script>
+</body>
+
+</html>

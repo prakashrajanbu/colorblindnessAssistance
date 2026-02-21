@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traffic Helper - ColorVision</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <style>
+        .traffic-container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 80px 20px 40px;
+            text-align: center;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .page-header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        /* Voice Status */
+        .voice-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: var(--accent-success);
+            color: #000;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-radius: var(--radius-lg);
+            margin-bottom: 24px;
+        }
+
+        .voice-status.muted {
+            background: var(--bg-card);
+            color: var(--text-muted);
+        }
+
+        /* Camera View */
+        .camera-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: #000;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .detection-frame {
+            width: 200px;
+            height: 280px;
+            border: 3px dashed rgba(255, 255, 255, 0.5);
+            border-radius: var(--radius-lg);
+        }
+
+        /* Signal Display */
+        .signal-display {
+            padding: 32px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            margin-bottom: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .signal-display.red {
+            background: rgba(239, 68, 68, 0.15);
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        .signal-display.yellow {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: rgba(245, 158, 11, 0.5);
+        }
+
+        .signal-display.green {
+            background: rgba(34, 197, 94, 0.15);
+            border-color: rgba(34, 197, 94, 0.5);
+        }
+
+        .signal-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+        }
+
+        .signal-text {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .signal-display.red .signal-text {
+            color: #ef4444;
+        }
+
+        .signal-display.yellow .signal-text {
+            color: #f59e0b;
+        }
+
+        .signal-display.green .signal-text {
+            color: #22c55e;
+        }
+
+        .signal-hint {
+            font-size: 1rem;
+            color: var(--text-secondary);
+        }
+
+        /* Traffic Light Indicator */
+        .traffic-light-visual {
+            display: inline-flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 16px 12px;
+            background: #1a1a1a;
+            border-radius: var(--radius-lg);
+            margin-bottom: 24px;
+        }
+
+        .light-bulb {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #333;
+            transition: all 0.3s ease;
+        }
+
+        .light-bulb.red.active {
+            background: #ef4444;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.8);
+        }
+
+        .light-bulb.yellow.active {
+            background: #f59e0b;
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.8);
+        }
+
+        .light-bulb.green.active {
+            background: #22c55e;
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.8);
+        }
+
+        /* Controls */
+        .controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .controls .btn {
+            padding: 16px;
+        }
+
+        /* Info Box */
+        .info-box {
+            padding: 20px;
+            background: rgba(0, 212, 255, 0.05);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: var(--radius-lg);
+            text-align: left;
+        }
+
+        .info-box h4 {
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .info-box p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Pulse animation for active detection */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .signal-display.detecting {
+            animation: pulse 1s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body>
+    <a href="../index.html" class="back-btn">← Back</a>
+
+    <div class="traffic-container">
+        <div class="page-header fade-in">
+            <h1>🚦 Traffic Helper</h1>
+            <p>Detect traffic lights with voice announcements</p>
+        </div>
+
+        <!-- Voice Status -->
+        <div class="voice-status" id="voiceStatus">
+            <span>🔊</span>
+            <span>Voice Enabled</span>
+        </div>
+
+        <!-- Camera View -->
+        <div class="camera-container fade-in">
+            <video id="video" autoplay playsinline></video>
+            <canvas id="canvas"></canvas>
+            <div class="camera-overlay">
+                <div class="detection-frame"></div>
+            </div>
+        </div>
+
+        <!-- Traffic Light Visual -->
+        <div class="traffic-light-visual fade-in">
+            <div class="light-bulb red" id="redLight"></div>
+            <div class="light-bulb yellow" id="yellowLight"></div>
+            <div class="light-bulb green" id="greenLight"></div>
+        </div>
+
+        <!-- Signal Display -->
+        <div class="signal-display fade-in" id="signalDisplay">
+            <div class="signal-icon" id="signalIcon">🚦</div>
+            <div class="signal-text" id="signalText">Waiting...</div>
+            <div class="signal-hint" id="signalHint">Start camera to begin detection</div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls fade-in">
+            <button class="btn btn-primary" id="startBtn" onclick="startCamera()">
+                📷 Start Camera
+            </button>
+            <button class="btn btn-secondary" id="muteBtn" onclick="toggleVoice()">
+                🔊 Voice On
+            </button>
+        </div>
+
+        <!-- Info -->
+        <div class="info-box fade-in">
+            <h4>💡 How to Use</h4>
+            <p>
+                Point your camera at a traffic light. The app will detect the active color and
+                announce it out loud. Remember: Red means STOP, Yellow means SLOW, Green means GO.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        let isRunning = false;
+        let voiceEnabled = true;
+        let lastSpokenSignal = '';
+        let lastSpeakTime = 0;
+        const SPEAK_COOLDOWN = 2000; // 2 seconds between announcements
+
+        // Start camera
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment' }
+                });
+                video.srcObject = stream;
+                isRunning = true;
+
+                document.getElementById('startBtn').textContent = '⏹️ Stop Camera';
+                document.getElementById('startBtn').onclick = stopCamera;
+
+                video.onloadedmetadata = () => {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    detectLoop();
+                };
+            } catch (err) {
+                alert('Camera access denied. Please allow camera permission.');
+                console.error(err);
+            }
+        }
+
+        // Stop camera
+        function stopCamera() {
+            isRunning = false;
+            const stream = video.srcObject;
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            video.srcObject = null;
+
+            document.getElementById('startBtn').textContent = '📷 Start Camera';
+            document.getElementById('startBtn').onclick = startCamera;
+
+            updateDisplay('none');
+        }
+
+        // Toggle voice
+        function toggleVoice() {
+            voiceEnabled = !voiceEnabled;
+            const btn = document.getElementById('muteBtn');
+            const status = document.getElementById('voiceStatus');
+
+            if (voiceEnabled) {
+                btn.textContent = '🔊 Voice On';
+                status.innerHTML = '<span>🔊</span><span>Voice Enabled</span>';
+                status.classList.remove('muted');
+            } else {
+                btn.textContent = '🔇 Voice Off';
+                status.innerHTML = '<span>🔇</span><span>Voice Muted</span>';
+                status.classList.add('muted');
+            }
+        }
+
+        // Detection loop
+        function detectLoop() {
+            if (!isRunning) return;
+
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            // Analyze center region
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const regionSize = 100;
+
+            const imageData = ctx.getImageData(
+                centerX - regionSize / 2,
+                centerY - regionSize / 2,
+                regionSize,
+                regionSize
+            );
+
+            const signal = detectSignal(imageData.data);
+            updateDisplay(signal);
+
+            requestAnimationFrame(detectLoop);
+        }
+
+        // Detect traffic light signal
+        function detectSignal(pixels) {
+            let redCount = 0;
+            let yellowCount = 0;
+            let greenCount = 0;
+
+            for (let i = 0; i < pixels.length; i += 4) {
+                const r = pixels[i];
+                const g = pixels[i + 1];
+                const b = pixels[i + 2];
+
+                // Check for bright colors (ignore dark pixels)
+                const brightness = (r + g + b) / 3;
+                if (brightness < 100) continue;
+
+                // Red detection: high red, low green
+                if (r > 180 && g < 100 && b < 100) {
+                    redCount++;
+                }
+                // Yellow detection: high red, high green, low blue
+                else if (r > 180 && g > 150 && b < 100) {
+                    yellowCount++;
+                }
+                // Green detection: high green, lower red
+                else if (g > 150 && r < 150 && b < 150) {
+                    greenCount++;
+                }
+            }
+
+            const threshold = 50; // Minimum pixels to detect
+
+            if (redCount > threshold && redCount > yellowCount && redCount > greenCount) {
+                return 'red';
+            } else if (yellowCount > threshold && yellowCount > redCount && yellowCount > greenCount) {
+                return 'yellow';
+            } else if (greenCount > threshold && greenCount > redCount && greenCount > yellowCount) {
+                return 'green';
+            }
+
+            return 'none';
+        }
+
+        // Update display
+        function updateDisplay(signal) {
+            const display = document.getElementById('signalDisplay');
+            const icon = document.getElementById('signalIcon');
+            const text = document.getElementById('signalText');
+            const hint = document.getElementById('signalHint');
+
+            // Reset lights
+            document.getElementById('redLight').classList.remove('active');
+            document.getElementById('yellowLight').classList.remove('active');
+            document.getElementById('greenLight').classList.remove('active');
+
+            // Remove all classes
+            display.classList.remove('red', 'yellow', 'green', 'detecting');
+
+            const now = Date.now();
+
+            switch (signal) {
+                case 'red':
+                    display.classList.add('red');
+                    document.getElementById('redLight').classList.add('active');
+                    icon.textContent = '🛑';
+                    text.textContent = 'STOP';
+                    hint.textContent = 'Red light detected - Stop!';
+                    speakSignal('STOP! Red light detected.');
+                    break;
+
+                case 'yellow':
+                    display.classList.add('yellow');
+                    document.getElementById('yellowLight').classList.add('active');
+                    icon.textContent = '⚠️';
+                    text.textContent = 'SLOW';
+                    hint.textContent = 'Yellow light detected - Slow down!';
+                    speakSignal('SLOW DOWN! Yellow light detected.');
+                    break;
+
+                case 'green':
+                    display.classList.add('green');
+                    document.getElementById('greenLight').classList.add('active');
+                    icon.textContent = '✅';
+                    text.textContent = 'GO';
+                    hint.textContent = 'Green light detected - Safe to go!';
+                    speakSignal('GO! Green light detected.');
+                    break;
+
+                default:
+                    display.classList.add('detecting');
+                    icon.textContent = '🚦';
+                    text.textContent = 'Scanning...';
+                    hint.textContent = 'Looking for traffic light...';
+                    lastSpokenSignal = '';
+                    break;
+            }
+        }
+
+        // Speak signal with voice
+        function speakSignal(message) {
+            if (!voiceEnabled) return;
+
+            const now = Date.now();
+
+            // Only speak if it's a new signal or cooldown passed
+            if (message === lastSpokenSignal && now - lastSpeakTime < SPEAK_COOLDOWN) {
+                return;
+            }
+
+            // Cancel any ongoing speech
+            speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(message);
+            utterance.rate = 1.2;
+            utterance.volume = 1;
+            utterance.pitch = 1;
+
+            // Try to get a good voice
+            const voices = speechSynthesis.getVoices();
+            const preferredVoice = voices.find(v => v.lang.startsWith('en') && v.name.includes('Google'));
+            if (preferredVoice) {
+                utterance.voice = preferredVoice;
+            }
+
+            speechSynthesis.speak(utterance);
+
+            lastSpokenSignal = message;
+            lastSpeakTime = now;
+        }
+
+        // Initialize voices
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = () => { };
+        }
+    </script>
+</body>
+
+</html>

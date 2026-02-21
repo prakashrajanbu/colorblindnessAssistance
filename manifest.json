@@ -1,0 +1,24 @@
+{
+    "name": "ColorVision Pro",
+    "short_name": "ColorVision",
+    "description": "Color Blindness Assistance System - Test, detect, and navigate the world with confidence",
+    "start_url": "/index.html",
+    "display": "standalone",
+    "background_color": "#0a0f1a",
+    "theme_color": "#00eaff",
+    "orientation": "portrait-primary",
+    "icons": [
+        {
+            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>",
+            "sizes": "96x96",
+            "type": "image/svg+xml"
+        }
+    ],
+    "categories": [
+        "health",
+        "utilities",
+        "accessibility"
+    ],
+    "lang": "en-US",
+    "dir": "ltr"
+}
